@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karácsonyi Ajándékozás</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b241b;
+      --bg-card: rgba(18, 49, 38, 0.92);
+      --gold: #e2b857;
+      --gold-light: #f6dc96;
+      --red: #9e2228;
+      --red-hover: #b82930;
+      --cream: #faf6ee;
+      --text-muted: #c7d4ce;
+      --border: rgba(226, 184, 87, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #164232 0%, var(--bg-dark) 75%);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      padding: 20px 16px 60px;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .music-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 20;
+      background: rgba(15, 42, 32, 0.9);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease, background 0.2s;
+    }
+    .music-btn:hover { background: rgba(28, 72, 56, 0.95); transform: scale(1.03); }
+
+    header {
+      text-align: center;
+      margin: 28px 0 24px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 2.7rem);
+      color: var(--gold-light);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.4);
+      margin-bottom: 10px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .badge {
+      background: rgba(226, 184, 87, 0.14);
+      border: 1px solid var(--border);
+      color: var(--gold-light);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(10px);
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-family: 'Playfair Display', serif;
+      color: var(--gold-light);
+      font-size: 1.5rem;
+      margin-bottom: 14px;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      color: var(--gold-light);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    p.desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    select, input[type="password"], input[type="text"] {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(9, 27, 20, 0.85);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 1rem;
+      margin-bottom: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input:focus { border-color: var(--gold); }
+
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.99); }
+
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(158, 34, 40, 0.4);
+    }
+    .btn-primary:hover { background: var(--red-hover); }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #14281f;
+    }
+    .btn-gold:hover { background: var(--gold-light); }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      width: auto;
+      font-size: 0.85rem;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      padding: 13px 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(9, 27, 20, 0.6);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--red);
+      border-color: var(--gold);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(158, 34, 40, 0.35);
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .add-row input { margin-bottom: 0; }
+    .add-row button {
+      width: auto;
+      padding: 0 18px;
+      white-space: nowrap;
+    }
+
+    ul.item-list {
+      list-style: none;
+      margin-bottom: 22px;
+    }
+
+    ul.item-list li {
+      background: rgba(9, 27, 20, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 11px 14px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.96rem;
+      line-height: 1.4;
+    }
+
+    .del-btn {
+      background: rgba(158, 34, 40, 0.25);
+      border: 1px solid rgba(158, 34, 40, 0.5);
+      color: #ff9c9c;
+      border-radius: 8px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .empty-hint {
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 0.9rem;
+      padding: 8px 0 18px;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+    .alert-info { background: rgba(226, 184, 87, 0.14); border: 1px solid var(--border); color: var(--gold-light); }
+    .alert-warn { background: rgba(158, 34, 40, 0.28); border: 1px solid #d9534f; color: #ffd4d4; }
+    .alert-ok { background: rgba(46, 160, 67, 0.22); border: 1px solid #3fb950; color: #baffc9; }
+
+    .hidden { display: none !important; }
+
+    .loader {
+      text-align: center;
+      padding: 40px 10px;
+      color: var(--gold-light);
+      font-size: 1.05rem;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="snow-canvas"></canvas>
+
+<button class="music-btn" id="music-toggle" onclick="toggleMusic()">
+  <span id="music-icon">🎵</span> <span id="music-label">Zene indítása</span>
+</button>
+
+<div class="container">
+  <header>
+    <h1>Karácsonyi Kívánságlista</h1>
+    <div class="badges">
+      <div class="badge" id="budget-badge">Ajándék keretösszeg: betöltés...</div>
+      <div class="badge" id="deadline-badge">Határidő: betöltés...</div>
+    </div>
+  </header>
+
+  <div id="loading-view" class="card loader">
+    Adatok betöltése a táblázatból...
+  </div>
+
+  <!-- BELÉPÉS -->
+  <div id="login-view" class="card hidden">
+    <h2>Ki vagy te?</h2>
+    <p class="desc">Válaszd ki a neved, majd add meg a 4 jegyű PIN-kódodat. Ha most lépsz be először, találj ki egy 4 jegyű kódot, amivel csak te férsz hozzá a profilodhoz.</p>
+
+    <div id="login-error" class="alert alert-warn hidden"></div>
+
+    <label for="member-select">Saját neved</label>
+    <select id="member-select" onchange="onMemberSelect()">
+      <option value="">-- Válassz nevet --</option>
+    </select>
+
+    <div id="pin-section" class="hidden">
+      <label for="pin-input" id="pin-label">4 jegyű PIN-kód</label>
+      <input type="password" id="pin-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="••••" />
+
+      <div id="pin-confirm-wrap" class="hidden">
+        <label for="pin-confirm">PIN-kód megerősítése</label>
+        <input type="password" id="pin-confirm" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="••••" />
+      </div>
+
+      <button class="btn btn-primary" id="login-btn" onclick="handleLogin()">Belépés</button>
+    </div>
+  </div>
+
+  <!-- FŐ NÉZET -->
+  <div id="app-view" class="card hidden">
+    <div class="top-bar">
+      <div>
+        <span style="font-size:0.85rem; color:var(--text-muted);">Bejelentkezve:</span><br>
+        <strong style="font-size:1.15rem; color:var(--gold-light);" id="current-user-name"></strong>
+      </div>
+      <button class="btn btn-outline" onclick="logout()">Kilépés</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-my" onclick="switchTab('my')">Saját kívánságaim</button>
+      <button class="tab-btn" id="tab-drawn" onclick="switchTab('drawn')">Akit húztam</button>
+    </div>
+
+    <!-- SAJÁT LISTA FÜL -->
+    <div id="panel-my">
+      <div id="deadline-expired-msg" class="alert alert-warn hidden">
+        A szerkesztési határidő lejárt, a listádat már csak megtekinteni tudod.
+      </div>
+      <div id="save-feedback" class="alert alert-ok hidden"></div>
+
+      <h3>🎁 Mire vágyom</h3>
+      <div id="wish-add-box" class="add-row">
+        <input type="text" id="wish-input" placeholder="Pl. meleg kötött sál, könyv..." onkeydown="if(event.key==='Enter') addItem('wish')" />
+        <button class="btn btn-gold" onclick="addItem('wish')">Hozzáad</button>
+      </div>
+      <ul class="item-list" id="wish-list"></ul>
+
+      <h3>🚫 Amire most nincs szükségem</h3>
+      <div id="avoid-add-box" class="add-row">
+        <input type="text" id="avoid-input" placeholder="Pl. bögre, illatgyertya, édesség..." onkeydown="if(event.key==='Enter') addItem('avoid')" />
+        <button class="btn btn-gold" onclick="addItem('avoid')">Hozzáad</button>
+      </div>
+      <ul class="item-list" id="avoid-list"></ul>
+
+      <button class="btn btn-primary" id="save-list-btn" onclick="saveMyList()">Kívánságlista mentése</button>
+    </div>
+
+    <!-- AKIT HÚZTAM FÜL -->
+    <div id="panel-drawn" class="hidden">
+      <!-- Ha még nincs rögzítve -->
+      <div id="drawn-select-box" class="hidden">
+        <div class="alert alert-info">
+          <strong>Fontos:</strong> Egyszer rögzítheted, kit húztál. Mentés után a választás véglegesítődik és nem módosítható, így senki nem tudja megnézni mások listáját.
+        </div>
+        <label for="drawn-select">Kit húztál a sorsoláson?</label>
+        <select id="drawn-select">
+          <option value="">-- Válassz családtagot --</option>
+        </select>
+        <button class="btn btn-primary" onclick="confirmDrawn()">Véglegesítés és lista megnyitása</button>
+      </div>
+
+      <!-- Ha már rögzítve van -->
+      <div id="drawn-result-box" class="hidden">
+        <div style="background: rgba(226,184,87,0.12); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:20px; text-align:center;">
+          <span style="font-size:0.85rem; color:var(--text-muted);">Őt ajándékozod meg idén:</span>
+          <div style="font-family:'Playfair Display', serif; font-size:1.7rem; color:var(--gold-light); margin-top:4px;" id="drawn-person-name"></div>
+        </div>
+
+        <h3>🎁 Mire vágyik</h3>
+        <ul class="item-list" id="drawn-wish-list"></ul>
+
+        <h3>🚫 Amire most nincs szüksége</h3>
+        <ul class="item-list" id="drawn-avoid-list"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // IDE ILLESZD BE A GOOGLE APPS SCRIPT WEBALKALMAZÁS URL-JÉT:
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwRXwNZOncrUrsHgqCLNfsz8jwR5HPknNXfu3-IPwSZajELMQkIl0uQrVGwtDo_cg2_/exec';
+
+  let appData = { settings: {}, members: [] };
+  let currentUser = null;
+  let currentPinRaw = '';
+  let currentPinHash = '';
+  let myWishes = [];
+  let myAvoids = [];
+  let isExpired = false;
+
+  // SHA-256 titkosítás böngészőben
+  async function sha256(text) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(text);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function init() {
+    startSnow();
+    try {
+      const res = await fetch(SCRIPT_URL);
+      appData = await res.json();
+
+      const budget = appData.settings.keretosszeg || 'Nincs megadva';
+      const deadlineStr = appData.settings.hatarido || '';
+      document.getElementById('budget-badge').textContent = `Keretösszeg: ${budget}`;
+
+      if (deadlineStr) {
+        document.getElementById('deadline-badge').textContent = `Határidő: ${deadlineStr}`;
+        const deadlineDate = new Date(deadlineStr.replace(' ', 'T'));
+        if (!isNaN(deadlineDate.getTime()) && new Date() > deadlineDate) {
+          isExpired = true;
+        }
+      } else {
+        document.getElementById('deadline-badge').textContent = 'Határidő: nincs korlátozva';
+      }
+
+      const select = document.getElementById('member-select');
+      appData.members.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.nev;
+        opt.textContent = m.nev;
+        select.appendChild(opt);
+      });
+
+      document.getElementById('loading-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    } catch (err) {
+      document.getElementById('loading-view').textContent = 'Hiba történt az adatok betöltésekor. Ellenőrizd az Apps Script URL-t!';
+    }
+  }
+
+  function onMemberSelect() {
+    const name = document.getElementById('member-select').value;
+    const pinSection = document.getElementById('pin-section');
+    const confirmWrap = document.getElementById('pin-confirm-wrap');
+    const pinLabel = document.getElementById('pin-label');
+    document.getElementById('login-error').classList.add('hidden');
+    document.getElementById('pin-input').value = '';
+    document.getElementById('pin-confirm').value = '';
+
+    if (!name) {
+      pinSection.classList.add('hidden');
+      return;
+    }
+
+    const member = appData.members.find(m => m.nev === name);
+    pinSection.classList.remove('hidden');
+
+    if (!member.pinHash) {
+      pinLabel.textContent = 'Új 4 jegyű PIN-kód megadása (első belépés)';
+      confirmWrap.classList.remove('hidden');
+    } else {
+      pinLabel.textContent = 'Add meg a 4 jegyű PIN-kódodat';
+      confirmWrap.classList.add('hidden');
+    }
+  }
+
+  async function handleLogin() {
+    const name = document.getElementById('member-select').value;
+    const pin = document.getElementById('pin-input').value.trim();
+    const confirmPin = document.getElementById('pin-confirm').value.trim();
+    const errBox = document.getElementById('login-error');
+    errBox.classList.add('hidden');
+
+    if (!/^\d{4}$/.test(pin)) {
+      errBox.textContent = 'A PIN-kódnak pontosan 4 számjegyből kell állnia.';
+      errBox.classList.remove('hidden');
+      return;
+    }
+
+    const member = appData.members.find(m => m.nev === name);
+    const hash = await sha256(name + '_' + pin);
+
+    if (!member.pinHash) {
+      if (pin !== confirmPin) {
+        errBox.textContent = 'A két PIN-kód nem egyezik.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      const btn = document.getElementById('login-btn');
+      btn.disabled = true;
+      btn.textContent = 'PIN-kód mentése...';
+
+      const resp = await postToScript({ action: 'setPin', nev: name, pinHash: hash });
+      btn.disabled = false;
+      btn.textContent = 'Belépés';
+
+      if (resp.status !== 'ok') {
+        errBox.textContent = resp.message || 'Hiba a mentés során.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      member.pinHash = hash;
+    } else if (member.pinHash !== hash) {
+      errBox.textContent = 'Hibás PIN-kód.';
+      errBox.classList.remove('hidden');
+      return;
+    }
+
+    currentUser = member;
+    currentPinRaw = pin;
+    currentPinHash = hash;
+    openDashboard();
+  }
+
+  async function openDashboard() {
+    document.getElementById('login-view').classList.add('hidden');
+    document.getElementById('app-view').classList.remove('hidden');
+    document.getElementById('current-user-name').textContent = currentUser.nev;
+
+    myWishes = [...currentUser.mireVagysz];
+    myAvoids = [...currentUser.mireNincsSzukseg];
+
+    if (isExpired) {
+      document.getElementById('deadline-expired-msg').classList.remove('hidden');
+      document.getElementById('wish-add-box').classList.add('hidden');
+      document.getElementById('avoid-add-box').classList.add('hidden');
+      document.getElementById('save-list-btn').classList.add('hidden');
+    }
+
+    renderMyLists();
+    await setupDrawnSection();
+  }
+
+  function renderMyLists() {
+    renderListElement('wish-list', myWishes, 'wish', !isExpired);
+    renderListElement('avoid-list', myAvoids, 'avoid', !isExpired);
+  }
+
+  function renderListElement(elementId, items, type, editable) {
+    const ul = document.getElementById(elementId);
+    ul.innerHTML = '';
+    if (items.length === 0) {
+      const p = document.createElement('div');
+      p.className = 'empty-hint';
+      p.textContent = 'Még nincs beírva semmi.';
+      ul.appendChild(p);
+      return;
+    }
+    items.forEach((item, idx) => {
+      const li = document.createElement('li');
+      const span = document.createElement('span');
+      span.textContent = item;
+      li.appendChild(span);
+
+      if (editable) {
+        const del = document.createElement('button');
+        del.className = 'del-btn';
+        del.textContent = 'Törlés';
+        del.onclick = () => {
+          if (type === 'wish') myWishes.splice(idx, 1);
+          else myAvoids.splice(idx, 1);
+          renderMyLists();
+        };
+        li.appendChild(del);
+      }
+      ul.appendChild(li);
+    });
+  }
+
+  function addItem(type) {
+    const input = document.getElementById(type === 'wish' ? 'wish-input' : 'avoid-input');
+    const val = input.value.trim();
+    if (!val) return;
+    if (type === 'wish') myWishes.push(val);
+    else myAvoids.push(val);
+    input.value = '';
+    renderMyLists();
+  }
+
+  async function saveMyList() {
+    const btn = document.getElementById('save-list-btn');
+    const fb = document.getElementById('save-feedback');
+    fb.classList.add('hidden');
+    btn.disabled = true;
+    btn.textContent = 'Mentés folyamatban...';
+
+    const resp = await postToScript({
+      action: 'saveList',
+      nev: currentUser.nev,
+      pinHash: currentPinHash,
+      mireVagysz: myWishes,
+      mireNincsSzukseg: myAvoids
+    });
+
+    btn.disabled = false;
+    btn.textContent = 'Kívánságlista mentése';
+
+    if (resp.status === 'ok') {
+      currentUser.mireVagysz = [...myWishes];
+      currentUser.mireNincsSzukseg = [...myAvoids];
+      fb.className = 'alert alert-ok';
+      fb.textContent = 'A kívánságlistád sikeresen elmentve!';
+      fb.classList.remove('hidden');
+    } else {
+      fb.className = 'alert alert-warn';
+      fb.textContent = resp.message || 'Hiba történt a mentéskor.';
+      fb.classList.remove('hidden');
+    }
+  }
+
+  async function setupDrawnSection() {
+    const selectBox = document.getElementById('drawn-select-box');
+    const resultBox = document.getElementById('drawn-result-box');
+
+    if (!currentUser.huzottHash) {
+      selectBox.classList.remove('hidden');
+      resultBox.classList.add('hidden');
+      const select = document.getElementById('drawn-select');
+      select.innerHTML = '<option value="">-- Válassz családtagot --</option>';
+      appData.members.forEach(m => {
+        if (m.nev !== currentUser.nev) {
+          const opt = document.createElement('option');
+          opt.value = m.nev;
+          opt.textContent = m.nev;
+          select.appendChild(opt);
+        }
+      });
+    } else {
+      selectBox.classList.add('hidden');
+      resultBox.classList.remove('hidden');
+
+      let matchedMember = null;
+      for (const m of appData.members) {
+        if (m.nev === currentUser.nev) continue;
+        const candidateHash = await sha256(currentPinRaw + '_' + m.nev);
+        if (candidateHash === currentUser.huzottHash) {
+          matchedMember = m;
+          break;
+        }
+      }
+
+      if (matchedMember) {
+        document.getElementById('drawn-person-name').textContent = matchedMember.nev;
+        renderListElement('drawn-wish-list', matchedMember.mireVagysz, 'wish', false);
+        renderListElement('drawn-avoid-list', matchedMember.mireNincsSzukseg, 'avoid', false);
+      }
+    }
+  }
+
+  async function confirmDrawn() {
+    const chosenName = document.getElementById('drawn-select').value;
+    if (!chosenName) {
+      alert('Előbb válaszd ki, kit húztál!');
+      return;
+    }
+
+    const ok = confirm(`Biztosan ${chosenName} nevét húztad?\n\nMentés után ez véglegesítődik, és többé nem módosítható.`);
+    if (!ok) return;
+
+    const huzottHash = await sha256(currentPinRaw + '_' + chosenName);
+    const resp = await postToScript({
+      action: 'setDrawn',
+      nev: currentUser.nev,
+      pinHash: currentPinHash,
+      huzottHash: huzottHash
+    });
+
+    if (resp.status === 'ok') {
+      currentUser.huzottHash = huzottHash;
+      await setupDrawnSection();
+    } else {
+      alert(resp.message || 'Hiba történt a rögzítés során.');
+    }
+  }
+
+  function switchTab(tab) {
+    document.getElementById('tab-my').classList.toggle('active', tab === 'my');
+    document.getElementById('tab-drawn').classList.toggle('active', tab === 'drawn');
+    document.getElementById('panel-my').classList.toggle('hidden', tab !== 'my');
+    document.getElementById('panel-drawn').classList.toggle('hidden', tab !== 'drawn');
+  }
+
+  function logout() {
+    currentUser = null;
+    currentPinRaw = '';
+    currentPinHash = '';
+    document.getElementById('app-view').classList.add('hidden');
+    document.getElementById('login-view').classList.remove('hidden');
+    document.getElementById('member-select').value = '';
+    document.getElementById('pin-section').classList.add('hidden');
+  }
+
+  async function postToScript(data) {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(data)
+    });
+    return await res.json();
+  }
+
+  // Hóesés animáció
+  function startSnow() {
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let w = canvas.width = window.innerWidth;
+    let h = canvas.height = window.innerHeight;
+    window.addEventListener('resize', () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    });
+
+    const flakes = Array.from({ length: 55 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 2.5 + 1,
+      d: Math.random() * 0.7 + 0.3
+    }));
+
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath();
+      flakes.forEach(f => {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      });
+      ctx.fill();
+      flakes.forEach(f => {
+        f.y += f.d;
+        f.x += Math.sin(f.y * 0.01) * 0.4;
+        if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  // Lágy karácsonyi zenedoboz (Web Audio API)
+  let audioCtx = null;
+  let musicPlaying = false;
+  let musicTimer = null;
+
+  const melody = [
+    [261.63, 0.4], [349.23, 0.4], [349.23, 0.2], [392.00, 0.2], [349.23, 0.2], [329.63, 0.2],
+    [293.66, 0.4], [293.66, 0.4], [293.66, 0.4], [392.00, 0.4], [392.00, 0.2], [440.00, 0.2],
+    [392.00, 0.2], [349.23, 0.2], [329.63, 0.4], [261.63, 0.4], [261.63, 0.4], [440.00, 0.4],
+    [440.00, 0.2], [493.88, 0.2], [440.00, 0.2], [392.00, 0.2], [349.23, 0.4], [293.66, 0.4],
+    [261.63, 0.2], [261.63, 0.2], [293.66, 0.4], [392.00, 0.4], [329.63, 0.4], [349.23, 0.8]
+  ];
+
+  function toggleMusic() {
+    if (!musicPlaying) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      musicPlaying = true;
+      document.getElementById('music-icon').textContent = '🔇';
+      document.getElementById('music-label').textContent = 'Zene szünet';
+      playMelodyLoop(0);
+    } else {
+      musicPlaying = false;
+      clearTimeout(musicTimer);
+      document.getElementById('music-icon').textContent = '🎵';
+      document.getElementById('music-label').textContent = 'Zene indítása';
+    }
+  }
+
+  function playMelodyLoop(idx) {
+    if (!musicPlaying) return;
+    const [freq, dur] = melody[idx];
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur * 1.4);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur * 1.4);
+
+    const nextIdx = (idx + 1) % melody.length;
+    const pause = nextIdx === 0 ? 1400 : dur * 1000;
+    musicTimer = setTimeout(() => playMelodyLoop(nextIdx), pause);
+  }
+
+  init();
+</script>
+</body>
+</html>
